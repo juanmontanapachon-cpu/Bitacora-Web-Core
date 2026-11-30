@@ -1,0 +1,29 @@
+{
+  "sections": [
+    {
+      "displayname": "Identificación del trabajo",
+      "fields": [
+        "Título",
+        "Fecha",
+        "Cliente",
+        "Caso",
+        "Aplicativo",
+        "TipoSolicitud",
+        "Etapa"
+      ]
+    },
+    {
+      "displayname": "Dedicación y facturación",
+      "fields": [
+        "Horas",
+        "Facturable"
+      ]
+    },
+    {
+      "displayname": "Detalle",
+      "fields": [
+        "Actividad"
+      ]
+    }
+  ]
+}
