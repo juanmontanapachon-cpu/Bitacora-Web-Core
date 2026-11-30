@@ -1,0 +1,27 @@
+{
+  "elmType": "div",
+  "style": {
+    "padding": "16px",
+    "background-color": "#116b69",
+    "color": "white",
+    "border-radius": "8px"
+  },
+  "children": [
+    {
+      "elmType": "div",
+      "txtContent": "Bitácora · Registro de actividad",
+      "style": {
+        "font-size": "20px",
+        "font-weight": "600"
+      }
+    },
+    {
+      "elmType": "div",
+      "txtContent": "QA — Utiliza exclusivamente datos ficticios.",
+      "style": {
+        "font-size": "13px",
+        "margin-top": "6px"
+      }
+    }
+  ]
+}
