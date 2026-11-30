@@ -8,3 +8,7 @@ test("validación y límite diario",()=>{const d=C.seed(),r={id:"r",user:"DEMO-U
 test("pendientes y exoneraciones",()=>{const d=C.seed(),u=d.users[2];d.records.push({user:u.id,date:"2020-01-02",hours:5});let p=C.compliance(d,u,"2020-01");assert.equal(p.find(x=>x.date==="2020-01-02").missing,4);u.exempt=true;assert.equal(C.compliance(d,u,"2020-01").length,0)});
 test("identificadores UUID v4",()=>{const ids=Array.from({length:1000},()=>C.id());assert.equal(new Set(ids).size,1000);assert.match(ids[0],/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)});
 test("sintaxis de scripts",()=>{for(const f of ["app.js","xlsx.js"])assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(require("node:path").join(__dirname,"../js",f),"utf8")))});
+
+test("rechaza fechas inexistentes y meses inválidos",()=>{assert.throws(()=>C.days("2026-02-30","2026-03-02"));assert.throws(()=>C.period("2026-13"))});
+test("inactivo no tiene alcance y admin sin cuentas conserva solo su perfil",()=>{const d=C.seed(),u=d.users[1];u.accounts=null;assert.equal(C.scope(d,u).length,1);u.active=false;assert.equal(C.scope(d,u).length,0)});
+test("carga sintética de 100000 registros y consistencia del agregado",()=>{const d=C.seed(),u=d.users[2];for(let i=0;i<100000;i++)d.records.push({user:u.id,date:i<99990?"2020-02-03":"2020-01-02",hours:0.5});const t=performance.now(),p=C.compliance(d,u,"2020-01");assert.equal(p.find(x=>x.date==="2020-01-02").hours,5);assert.equal(C.sum(d.records),50000);console.log("PERF_COMPLIANCE_100K_MS="+(performance.now()-t).toFixed(2))});
