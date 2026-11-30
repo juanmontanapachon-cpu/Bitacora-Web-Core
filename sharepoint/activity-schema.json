@@ -1,0 +1,70 @@
+{
+  "purpose": "QA only; not production permissions",
+  "list": "BT_QA_Conexion",
+  "existing": "Title",
+  "fields": [
+    {
+      "name": "Fecha",
+      "type": "DateTime",
+      "dateOnly": true,
+      "required": true
+    },
+    {
+      "name": "Cliente",
+      "type": "Choice",
+      "choices": [
+        "Cliente QA"
+      ],
+      "required": true
+    },
+    {
+      "name": "Caso",
+      "type": "Text",
+      "required": true
+    },
+    {
+      "name": "Aplicativo",
+      "type": "Choice",
+      "choices": [
+        "Aplicativo QA"
+      ],
+      "required": true
+    },
+    {
+      "name": "TipoSolicitud",
+      "type": "Choice",
+      "choices": [
+        "Solicitud QA"
+      ],
+      "required": true
+    },
+    {
+      "name": "Etapa",
+      "type": "Choice",
+      "choices": [
+        "Desarrollo",
+        "Pruebas"
+      ],
+      "required": true
+    },
+    {
+      "name": "Horas",
+      "type": "Number",
+      "min": 0.01,
+      "max": 15,
+      "required": true
+    },
+    {
+      "name": "Facturable",
+      "type": "Boolean",
+      "default": false
+    },
+    {
+      "name": "Actividad",
+      "type": "Note",
+      "richText": false,
+      "required": true
+    }
+  ],
+  "identity": "Built-in Created By; never trust a user-editable owner for authorization"
+}
