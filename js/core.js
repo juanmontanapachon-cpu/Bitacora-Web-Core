@@ -10,7 +10,7 @@ function seed(){return {users:[{id:"DEMO-S",name:"Superadministrador demo",email
 function load(){const raw=localStorage.getItem(key);return raw?JSON.parse(raw):seed()}
 function save(db){localStorage.setItem(key,JSON.stringify(db))}
 function scope(db,u){if(!u?.active)return [];const accounts=new Set(String(u.accounts||"").split(",").map(s=>s.trim()).filter(Boolean));return db.users.filter(x=>u.session==="SUPERADMIN"||x.id===u.id||(u.session==="ADMIN"&&accounts.has(x.account)))}
-function visible(db,u){const ids=new Set(scope(db,u).map(x=>x.id));return db.records.filter(r=>ids.has(r.user))}
+function visible(db,u){const ids=new Set(scope(db,u).map(x=>x.id));return db.records.filter(r=>!r.deleted&&ids.has(r.user))}
 function minimum(db,d){if(db.holidays.some(h=>h.date===d))return 0;const w=date(d).getUTCDay();if(w===0||w===6)return 0;const r=db.rules.filter(x=>x.start<=d).sort((a,b)=>b.start.localeCompare(a.start))[0];return r?Number(r[["","mon","tue","wed","thu","fri"][w]]):null}
 function sum(rows){return rows.reduce((n,r)=>n+Number(r.hours),0)}
 function period(month){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error("Mes inválido");const [y,m]=month.split("-").map(Number);return [month+"-01",month+"-"+String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,"0")]}
