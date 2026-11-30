@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),crypto=require("node:crypto").webcrypto;
+const ctx=vm.createContext({crypto,localStorage:{getItem:()=>null,setItem:()=>{}}});for(const f of ["core.js","migration.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",f),"utf8"),ctx);const C=ctx.Core,M=ctx.Migration;
+const headers=["ID_REGISTRO","ID_USUARIO","CLIENTE","FECHA","APLICATIVO","CASO","FACTURABLE","TIPO","ETAPA","ACTIVIDAD","HORAS","ELIMINADO","NOMBRE"];
+const row=["LEGACY-001","DEMO-U","Cliente demo","2020-01-02","Aplicativo demo","DEMO-1","SI","Acompañamiento","Desarrollo","Actividad demo","5","NO","Usuario demo"];
+const sheet=(rows)=>[{name:"Tabla_Bitacora",rows:[headers,...rows]}];
+test("migración preserva identificador y no muta origen",()=>{const d=C.seed(),p=M.plan(d,sheet([row]));assert.equal(p.errors.length,0);assert.equal(p.db.records[0].id,"LEGACY-001");assert.equal(p.totals.hours,5);assert.equal(d.records.length,0)});
+test("reimportación idempotente",()=>{const p=M.plan(C.seed(),sheet([row])),q=M.plan(p.db,sheet([row]));assert.equal(q.errors.length,0);assert.equal(q.db.records.length,1);assert.equal(q.report[0].unchanged,1)});
+test("eliminados conservados sin sumar cumplimiento",()=>{const r=[...row];r[11]="SI";const p=M.plan(C.seed(),sheet([r]));assert.equal(p.errors.length,0);assert.equal(p.totals.deleted,1);assert.equal(p.totals.hours,0);assert.equal(C.visible(p.db,p.db.users[0]).length,0)});
+test("duplicados y referencias inexistentes bloquean plan",()=>{const r=[...row];r[1]="NO-EXISTE";assert.equal(M.plan(C.seed(),sheet([row,row,r])).errors.length,2)});
+test("fecha civil inválida y booleano desconocido",()=>{const r=[...row];r[3]="2026-02-30";const s=[...row];s[0]="LEGACY-002";s[11]="QUIZA";assert.equal(M.plan(C.seed(),sheet([r,s])).errors.length,2)});
+test("libro sin hojas reconocidas no es aplicable",()=>assert.ok(M.plan(C.seed(),[{name:"Otra",rows:[["A"]]}]).errors.length));
