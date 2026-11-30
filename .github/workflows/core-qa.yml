@@ -5,6 +5,7 @@ on:
       - 'js/**'
       - 'tests/**'
       - '.github/workflows/core-qa.yml'
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
